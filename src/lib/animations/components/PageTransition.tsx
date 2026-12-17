@@ -27,8 +27,11 @@ export function PageTransition({ children, variant = pageFadeUp }: PageTransitio
     return <>{children}</>;
   }
 
+  // initial={false}: the first page load does not fade in. The server HTML
+  // shows at first paint instead of waiting for hydration, which keeps the
+  // Largest Contentful Paint low. Route changes still animate.
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={pathname}
         variants={variant}

@@ -1,15 +1,16 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import { AnimatePresence, motion } from "framer-motion"
-import { Lock, Plus } from "lucide-react"
+import { ArrowLeft, ArrowRight, Lock, Plus } from "lucide-react"
 import { Section } from "@arno/components/layout/Section"
-import { FadeIn, RevealText, Rule } from "@arno/components/ui/Reveal"
+import { FadeIn, RevealText } from "@arno/components/ui/Reveal"
 import { TextLink } from "@arno/components/ui/TextLink"
 import { siteData } from "@arno/assets/site"
-import type { Project } from "@arno/assets/site"
+import type { Project, ProjectImage } from "@arno/assets/site"
 import { cn } from "@arno/lib/utils"
-import { projectId } from "@arno/lib/projects"
+import { projectId, shortTitle, wrapIndex } from "@arno/lib/projects"
 import { easings, durations } from "@arno/lib/animations"
 
 const copy = siteData.sections.projects
@@ -24,7 +25,7 @@ const splitTitle = (title: string) => {
   return { name, context: rest.join(" – ") }
 }
 
-/** Eyebrow above a project title: the achievement and, for client work, the employer. */
+/** Line below a project title: the achievement and, for client work, the employer. */
 function projectLabel(project: Project) {
   const client = project.client ? `${copy.clientLabel}, ${project.client}` : null
   return [project.achievement, client].filter(Boolean).join("  ·  ")
@@ -39,6 +40,8 @@ function ProjectLinks({ project }: { project: Project }) {
         <li>
           <TextLink href={project.github} arrow="up-right" external underline="underline">
             {copy.sourceLabel}
+            {/* Each link has a unique accessible name: identical labels must have the same target. */}
+            <span className="visually-hidden"> code for {shortTitle(project.title)}</span>
           </TextLink>
         </li>
       )}
@@ -46,6 +49,7 @@ function ProjectLinks({ project }: { project: Project }) {
         <li>
           <TextLink href={project.live} arrow="up-right" external underline="underline">
             {project.client ? copy.liveSiteLabel : copy.liveDemoLabel}
+            <span className="visually-hidden"> of {shortTitle(project.title)}</span>
           </TextLink>
         </li>
       )}
@@ -59,55 +63,96 @@ function ProjectLinks({ project }: { project: Project }) {
   )
 }
 
-// ── Featured project ───────────────────────────────────────────────────────
+// ── Thumbnail ──────────────────────────────────────────────────────────────
 
-function FeaturedProject({ project, index }: { project: Project; index: number }) {
-  const { name, context } = splitTitle(project.title)
-  const label = projectLabel(project)
-
+/**
+ * Small preview in the closed row. It is decorative: the title is next to it
+ * and the full image in the open panel has the alt text.
+ */
+function Thumbnail({ image }: { image: ProjectImage }) {
   return (
-    <li id={projectId(project)} className="group scroll-mt-20">
-      <Rule />
-      <article className="grid grid-cols-12 gap-y-6 py-10 md:gap-x-10 md:py-16">
-        <span className="eyebrow figures col-span-12 pt-3 transition-colors group-hover:text-primary md:col-span-1">
-          {pad(index + 1)}
-        </span>
-
-        <div className="col-span-12 md:col-span-6">
-          {label && (
-            <FadeIn>
-              <p className="eyebrow mb-4 text-primary">{label}</p>
-            </FadeIn>
-          )}
-          <h3 className="text-4xl leading-[1.02] md:text-5xl lg:text-6xl">
-            <RevealText>{name}</RevealText>
-            {context && (
-              <span className="mt-2 block text-2xl italic text-muted-foreground md:text-3xl">
-                <span className="visually-hidden"> – </span>
-                {context}
-              </span>
-            )}
-          </h3>
-        </div>
-
-        <FadeIn delay={0.15} className="col-span-12 flex flex-col gap-5 md:col-span-5 md:col-start-8">
-          <p className="text-muted-foreground">{project.description}</p>
-          <p className="font-mono text-xs leading-relaxed text-foreground/80">{project.tags.join("  /  ")}</p>
-          <ProjectLinks project={project} />
-        </FadeIn>
-      </article>
-    </li>
+    <span
+      aria-hidden="true"
+      className="relative block aspect-[16/10] w-16 shrink-0 overflow-hidden border border-border bg-muted md:w-24"
+    >
+      <Image src={image.src} alt="" fill sizes="96px" className="object-cover" />
+    </span>
   )
 }
 
-// ── Project index row ──────────────────────────────────────────────────────
+// ── Gallery ────────────────────────────────────────────────────────────────
 
-function IndexRow({ project, index }: { project: Project; index: number }) {
-  const [open, setOpen] = React.useState(false)
-  const panelId = React.useId()
+const galleryButton =
+  "inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-border transition-colors hover:border-primary hover:text-primary"
+
+/**
+ * Large image in the open panel. Two or more images make a slideshow with
+ * previous and next buttons. Render it only when the project has images.
+ */
+function Gallery({ images, title }: { images: ProjectImage[]; title: string }) {
+  const [index, setIndex] = React.useState(0)
+  const frame = "relative aspect-[16/9] overflow-hidden border border-border bg-muted"
+
+  const current = images[wrapIndex(index, 0, images.length)]
+  const move = (step: number) => setIndex((i) => wrapIndex(i, step, images.length))
 
   return (
-    <li id={projectId(project)} className="scroll-mt-20 border-t border-border">
+    <div role="group" aria-roledescription="carousel" aria-label={`${title}: ${copy.slideshowLabel}`}>
+      <div className={frame}>
+        <Image
+          key={current.src}
+          src={current.src}
+          alt={current.alt}
+          fill
+          sizes="(min-width: 768px) 80vw, 100vw"
+          className="object-contain"
+        />
+      </div>
+
+      {images.length > 1 && (
+        <div className="mt-4 flex items-center gap-4">
+          <button type="button" onClick={() => move(-1)} aria-label={copy.previousImageLabel} className={galleryButton}>
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={() => move(1)} aria-label={copy.nextImageLabel} className={galleryButton}>
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </button>
+          <p className="eyebrow figures" aria-live="polite">
+            {pad(wrapIndex(index, 0, images.length) + 1)} / {pad(images.length)}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Project row ────────────────────────────────────────────────────────────
+
+/**
+ * One project. Closed, it shows the number, an optional thumbnail, the title
+ * and the main technologies. Open, it adds the description, all technologies,
+ * the links and the gallery.
+ */
+function ProjectRow({ project, index, thumbnail }: { project: Project; index: number; thumbnail: boolean }) {
+  const [open, setOpen] = React.useState(false)
+  const panelId = React.useId()
+  const id = projectId(project)
+  const { name, context } = splitTitle(project.title)
+  const label = projectLabel(project)
+  const images = project.images ?? []
+
+  // Opens the row when a link on the page points to it, for example from Experience.
+  React.useEffect(() => {
+    const openIfTarget = () => {
+      if (window.location.hash === `#${id}`) setOpen(true)
+    }
+    openIfTarget()
+    window.addEventListener("hashchange", openIfTarget)
+    return () => window.removeEventListener("hashchange", openIfTarget)
+  }, [id])
+
+  return (
+    <li id={id} className="scroll-mt-20 border-t border-border">
       <h3 className="font-sans text-base">
         <button
           type="button"
@@ -115,22 +160,34 @@ function IndexRow({ project, index }: { project: Project; index: number }) {
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            "group relative grid w-full cursor-pointer grid-cols-12 items-baseline gap-x-4 py-5 text-left md:gap-x-10",
+            // One line of flex items on small screens, the 12-column page grid from md
+            "group relative flex w-full cursor-pointer items-center gap-x-4 py-5 text-left md:grid md:grid-cols-12 md:gap-x-10",
             // Muted fill wipes in from the left on hover
             "before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-muted",
             "before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.16,1,0.3,1)] hover:before:scale-x-100"
           )}
         >
-          <span className="eyebrow figures col-span-2 pl-1 transition-colors group-hover:text-primary md:col-span-1">
+          <span className="eyebrow figures shrink-0 pl-1 transition-colors group-hover:text-primary md:col-span-1">
             {pad(index)}
           </span>
-          <span className="col-span-8 font-serif text-2xl leading-tight transition-transform duration-500 group-hover:translate-x-2 md:col-span-6 md:text-3xl">
-            {project.title}
+          <span className="flex min-w-0 flex-1 items-center gap-4 transition-transform duration-500 group-hover:translate-x-2 md:col-span-6 md:gap-6">
+            {thumbnail && images.length > 0 && <Thumbnail image={images[0]} />}
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="font-serif text-xl leading-tight md:text-3xl">
+                {name}
+                {context && (
+                  <span className="italic text-muted-foreground">
+                    <span className="visually-hidden"> – </span> {context}
+                  </span>
+                )}
+              </span>
+              {label && <span className="eyebrow text-primary">{label}</span>}
+            </span>
           </span>
           <span className="hidden font-mono text-xs text-muted-foreground md:col-span-4 md:block">
             {project.tags.slice(0, 3).join("  /  ")}
           </span>
-          <span className="col-span-2 flex justify-end pr-1 md:col-span-1">
+          <span className="flex shrink-0 justify-end pr-1 md:col-span-1">
             <Plus
               aria-hidden="true"
               className={cn("h-5 w-5 transition-transform duration-500", open && "rotate-45 text-primary")}
@@ -150,14 +207,19 @@ function IndexRow({ project, index }: { project: Project; index: number }) {
             transition={{ duration: durations.slow, ease: easings.expo }}
             className="overflow-hidden"
           >
-            <div className="grid grid-cols-12 gap-x-4 gap-y-4 pb-8 md:gap-x-10">
-              <div className="col-span-12 flex flex-col gap-4 md:col-span-6 md:col-start-2">
+            <div className="grid grid-cols-12 gap-x-4 gap-y-8 pb-10 pt-2 md:gap-x-10">
+              <div className="col-span-12 flex flex-col gap-4 md:col-span-7 md:col-start-2">
                 <p className="text-muted-foreground">{project.description}</p>
                 <p className="font-mono text-xs leading-relaxed text-foreground/80">
                   {project.tags.join("  /  ")}
                 </p>
                 <ProjectLinks project={project} />
               </div>
+              {images.length > 0 && (
+                <div className="col-span-12 md:col-span-10 md:col-start-2">
+                  <Gallery images={images} title={name} />
+                </div>
+              )}
             </div>
           </motion.div>
         )}
@@ -187,15 +249,14 @@ export function ProjectsSection() {
         </FadeIn>
       </div>
 
-      <ol className="mt-14 md:mt-20">
+      <ol className="relative isolate mt-14 border-b border-border md:mt-20">
         {featured.map((project, i) => (
-          <FeaturedProject key={project.title} project={project} index={i} />
+          <ProjectRow key={project.title} project={project} index={i + 1} thumbnail />
         ))}
       </ol>
-      <Rule />
 
       {others.length > 0 && (
-        <div className="mt-24 md:mt-32">
+        <div className="mt-20 md:mt-24">
           <div className="flex items-baseline justify-between gap-6 pb-4">
             <p className="eyebrow">{copy.moreLabel}</p>
             <TextLink href={siteData.links.github} arrow="up-right" external className="text-sm font-medium">
@@ -204,7 +265,12 @@ export function ProjectsSection() {
           </div>
           <ol className="relative isolate border-b border-border">
             {others.map((project, i) => (
-              <IndexRow key={project.title} project={project} index={featured.length + i + 1} />
+              <ProjectRow
+                key={project.title}
+                project={project}
+                index={featured.length + i + 1}
+                thumbnail={false}
+              />
             ))}
           </ol>
         </div>

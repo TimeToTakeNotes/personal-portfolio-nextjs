@@ -33,6 +33,12 @@ export interface SkillCategory {
   skills: Skill[]
 }
 
+export interface ProjectImage {
+  /** Path in the public folder, for example "/projects/hms-app-1.png" */
+  src: string
+  alt: string
+}
+
 export interface Project {
   title: string
   description: string
@@ -48,6 +54,11 @@ export interface Project {
   client?: string
   /** Set when the source code is private. The UI says so instead of linking to it. */
   privateRepo?: boolean
+  /**
+   * Screenshots, shown when the project is open. The first one is also the thumbnail.
+   * Two or more make a slideshow. Without images, the UI shows no image area.
+   */
+  images?: ProjectImage[]
 }
 
 export interface ExperienceItem {
@@ -85,18 +96,17 @@ export const navLinks: NavLink[] = [
 
 export const siteData = {
   name: "Arno Christie",
-  role: "AI & Full-Stack Developer",
+  role: "Full-Stack Developer",
   tagline:
-    "BSc IT graduate specialising in NLP fine-tuning and full-stack development - building AI-powered applications that work in the real world.",
-  bio: "I'm a BSc Information Technology graduate from North-West University (86.3% distinction) with a focus on NLP model fine-tuning and full-stack web development. From training HuggingFace Transformers for domain-specific text generation to shipping multi-platform apps, I build systems that bridge AI research and production software.",
+    "Junior full-stack developer building production web applications with C#, ASP.NET Core, Angular and Next.js - with hands-on experience in NLP model fine-tuning.",
+  bio: "I'm a full-stack developer at Converge Solutions, where I build web applications with C#, ASP.NET Core and Angular. I graduated from North-West University with a BSc in Information Technology (86.3%, with distinction). During an AI internship I fine-tuned HuggingFace Transformer models for text generation, and I keep building AI-powered projects alongside my full-stack work.",
   typewriterRoles: [
-    "AI & Full-Stack Developer",
-    "Next.js & React Engineer",
-    "NLP Developer",
-    "BSc IT Graduate",
+    "Full-Stack Developer",
+    "C# & .NET Developer",
+    "Next.js & React Developer",
   ],
   email: "arno.christie@gmail.com",
-  phone: "(+27) 082 654 2130",
+  phone: "+27 82 654 2130",
   location: "Randfontein, Gauteng, South Africa",
   /** IANA time zone for the live local time in the Hero */
   timeZone: "Africa/Johannesburg",
@@ -105,8 +115,8 @@ export const siteData = {
 
   metrics: [
     { value: "86.3%", label: "Degree Average" },
-    { value: "5+", label: "Projects Built" },
-    { value: "4+", label: "Years Coding" },
+    { value: "94%", label: "Capstone Mark" },
+    { value: "1+", label: "Years Professional" },
     { value: "Top 15%", label: "Golden Key" },
   ] satisfies MetricItem[],
 
@@ -115,9 +125,9 @@ export const siteData = {
     about: {
       label: "About",
       practiceLabel: "What I do",
-      practiceTitle: "Areas of Expertise",
+      practiceTitle: "Areas of Focus",
       practiceIntro:
-        "Where my skills and interests intersect - from AI model integration to production-ready full-stack engineering.",
+        "Where my skills and interests intersect - from full-stack engineering in my current role to AI model integration.",
       skillsLabel: "Skills",
       skillsHint: "Select a skill for a short note",
       skillUsedInLabel: "Where I've used it",
@@ -134,11 +144,14 @@ export const siteData = {
       liveDemoLabel: "Live demo",
       sourceLabel: "Source",
       githubCta: "View all on GitHub",
+      slideshowLabel: "Screenshots",
+      previousImageLabel: "Previous screenshot",
+      nextImageLabel: "Next screenshot",
     },
     experience: {
       label: "Experience",
       title: "Experience & Education",
-      intro: "From academic foundations to real-world AI development - here's how I got here.",
+      intro: "From academic foundations to professional full-stack and AI development - here's how I got here.",
       workLabel: "Work Experience",
       educationLabel: "Education",
       achievementsLabel: "Achievements",
@@ -148,10 +161,10 @@ export const siteData = {
       label: "Contact",
       eyebrow: "Let's talk",
       title: "Get In Touch",
-      intro: "Open to opportunities, collaborations, or just a conversation about AI and tech.",
+      intro: "I am not looking for a new role right now, but I am always open to a conversation about software, AI and tech.",
       detailsTitle: "Contact Information",
       details:
-        "Feel free to reach out via email or phone. I'm based in South Africa and available for remote opportunities worldwide.",
+        "Feel free to reach out via email or phone. I'm based in South Africa and work remotely.",
       formTitle: "Send a Message",
       copyHint: "Click to copy",
       copied: "Copied to clipboard",
@@ -175,8 +188,10 @@ export const siteData = {
   },
 
   cv: {
-    href: "/Arno Christie - CV.pdf",
+    href: "/arno-christie-cv.pdf",
     label: "Download CV",
+    /** Shown on the button for a short time after a click */
+    startedLabel: "Download started",
   },
 
   links: {
@@ -336,16 +351,16 @@ export const siteData = {
 
   specializations: [
     {
-      title: "AI-Powered Applications",
-      description:
-        "Fine-tuning large language models for domain-specific text generation, integrating HuggingFace Transformers and OpenAI APIs into production workflows - from dataset preprocessing to containerised deployment.",
-      tags: ["HuggingFace", "PyTorch", "NLP Fine-tuning", "OpenAI"],
-    },
-    {
       title: "Full-Stack Development",
       description:
-        "Building complete, production-ready web applications with modern React frontends and robust Python/Node.js backends - clean architecture, typed APIs, and real-world scalability.",
-      tags: ["Next.js", "Django", "TypeScript", "REST APIs"],
+        "Building and maintaining complete web applications - C# and ASP.NET Core APIs with Angular frontends in my current role, and Next.js, Django and Node.js in project work.",
+      tags: ["C#", "ASP.NET Core", "Angular", "REST APIs"],
+    },
+    {
+      title: "AI-Powered Applications",
+      description:
+        "Fine-tuning language models for domain-specific text generation and integrating HuggingFace Transformers and OpenAI APIs into applications - from dataset preprocessing to containerised deployment.",
+      tags: ["HuggingFace", "PyTorch", "NLP Fine-tuning", "OpenAI"],
     },
     {
       title: "Modern Frontend Engineering",
@@ -359,68 +374,37 @@ export const siteData = {
     {
       title: "Intellidata – Company Website",
       description:
-        "Redesign and rebuild of the marketing website for Intellidata, the FinTech and Analytics division of Converge Group. It presents the Themis detection and Maestro orchestration platforms to executive, compliance and investigations audiences. Built on the Next.js App Router with light and dark themes, WebGL hero backgrounds, reduced-motion support throughout, a server-side contact form and Docker deployment.",
+        "I redesigned and rebuilt the marketing website for Intellidata, the FinTech and Analytics division of Converge Group. The site presents the Themis detection and Maestro orchestration platforms to executive, compliance and investigations audiences. Built on the Next.js App Router with light and dark themes, WebGL hero backgrounds, reduced-motion support throughout, a server-side contact form and Docker deployment.",
       tags: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Three.js", "WebGL", "Resend", "Docker"],
       live: "https://intellidata.converge-solutions.com/",
       featured: true,
       client: "Converge Solutions",
       privateRepo: true,
+      images: [
+        { src: "/projects/intellidata-home.webp", alt: "Intellidata home page in dark mode, with the headline From risk signal to defensible decision, key figures and product previews" },
+        { src: "/projects/intellidata-home-light.webp", alt: "Intellidata home page in light mode" },
+        { src: "/projects/intellidata-features.webp", alt: "Three Integrated Capabilities section, with tabs for Themis, Enterprise Data and Maestro and a Themis risk snapshot preview" },
+        { src: "/projects/intellidata-how-it-works.webp", alt: "From Detection to Decision section, with the four stages Detect, Investigate, Decide and Report" },
+      ],
     },
     {
       title: "Themis to the Moon – NASA Space Apps",
       description:
-        "Air quality forecasting web app built at the 2025 NASA Space Apps Challenge (Oct 4–5). Integrates NASA TEMPO satellite data with ground-based measurements and weather data to predict pollution levels and alert users to health risks. Built as a team across an advanced-difficulty global challenge.",
-      tags: ["TypeScript", "Vue", "Python", "NASA TEMPO", "Air Quality", "HTML"],
-      github: "https://github.com/TimeToTakeNotes/themis-to-the-moon",
+        "Air quality forecasting web app built by a team at the 2025 NASA Space Apps Challenge (Oct 4–5). It combines NASA TEMPO satellite data with ground-based measurements and weather data to predict pollution levels and alert users to health risks. I worked on the frontend: the Mapbox map with pollution and TEMPO data layers, overlay statistics, responsive controls, dark mode and a pollution facts carousel. I also added the Docker setup.",
+      tags: ["TypeScript", "Vue", "Mapbox", "Python", "NASA TEMPO", "Docker"],
       featured: true,
       achievement: "NASA Space Apps Challenge 2025",
+      privateRepo: true,
     },
     {
       title: "HMS App – Marvellous Machines",
       description:
-        "Multi-platform student feedback application where students submit video assignments and receive structured faculty feedback. Built with a Node.js/Express backend (JWT auth, MySQL, Nextcloud video storage, rate limiting) and a Flutter mobile frontend. Scored 94% and selected by NWU as a teaching resource.",
+        "Multi-platform student feedback application where students submit video assignments and receive structured faculty feedback. I designed and built the Node.js/Express backend API (JWT auth, MySQL, Nextcloud video storage, rate limiting) and the Flutter screens for video upload and viewing, and wrote the API documentation. Scored 94% and adopted by the NWU Human Movement Sciences (HMS) faculty as a teaching resource.",
       tags: ["Node.js", "Express", "Flutter", "MySQL", "JWT", "Nextcloud"],
       github: "https://github.com/JasonErasmus264/hms_app_marvellous_machines",
+      images: [{ src: "/projects/hms-app-home.png", alt: "HMS App home screen in dark mode, with account options and links to Admin, Assignments and Gradebook" }],
       featured: true,
       achievement: "Best among 5 finalist groups · 94%",
-    },
-    {
-      title: "AI Notes App",
-      description:
-        "Smart note-taking application with OpenAI Whisper voice-to-text transcription - capture and organise notes by speaking naturally.",
-      tags: ["Python", "OpenAI Whisper", "React", "Speech Recognition"],
-      github: "https://github.com/TimeToTakeNotes/notes-app",
-      featured: true,
-    },
-    {
-      title: "QR Code Generator",
-      description:
-        "Clean, instant QR code generator. Enter any URL or text and get a downloadable QR code - no signup required.",
-      tags: ["JavaScript", "HTML", "CSS"],
-      github: "https://github.com/TimeToTakeNotes",
-      live: "https://timetotakenotes.github.io/QR-Code-Generator/",
-    },
-    {
-      title: "Rock Paper Scissors",
-      description:
-        "Interactive Rock Paper Scissors game with a computer opponent, score tracking, and smooth animations.",
-      tags: ["JavaScript", "HTML", "CSS"],
-      github: "https://github.com/TimeToTakeNotes/rock-paper-scissors",
-      live: "https://timetotakenotes.github.io/Rock-Paper-Scissors/",
-    },
-    {
-      title: "Flappy Bird Clone",
-      description:
-        "Browser-based Flappy Bird clone with physics-accurate flight mechanics and collision detection via the Canvas API.",
-      tags: ["JavaScript", "Canvas API", "Game Dev"],
-      github: "https://github.com/TimeToTakeNotes/flappy-bird",
-    },
-    {
-      title: "Stock Price Prediction with LightGBM",
-      description:
-        "Time-series regression pipeline predicting S&P 500 stock prices (Open, High, Low, Close) using LightGBM wrapped in a MultiOutputRegressor. Includes lag features, rolling averages, one-hot encoding, and time-aware train/test splits. Achieved R² of 0.9717 and MAE of 2.93 on the test set.",
-      tags: ["Python", "LightGBM", "scikit-learn", "Pandas", "Google Colab", "Machine Learning"],
-      github: "https://github.com/TimeToTakeNotes/stock-price-prediction-lightgbm",
     },
     {
       title: "Image Color Extractor",
@@ -428,6 +412,32 @@ export const siteData = {
         "Full-stack image upload and color extraction app. Users upload images to extract the center pixel color in hex, generate thumbnails, and manage their uploads per-user. Built with ASP.NET Core Web API and Angular standalone components, secured with JWT HttpOnly cookies, CSRF middleware, and IP-based rate limiting.",
       tags: ["C#", "ASP.NET Core", "Angular", "JWT", "SQL Server", "Entity Framework"],
       github: "https://github.com/TimeToTakeNotes/aspnet-angular-image-color-extractor",
+      featured: true,
+    },
+    {
+      title: "AI Notes App",
+      description:
+        "Smart note-taking application with OpenAI Whisper voice-to-text transcription - capture and organise notes by speaking naturally.",
+      tags: ["Python", "OpenAI Whisper", "React", "Speech Recognition"],
+      github: "https://github.com/TimeToTakeNotes/notes-app",
+      images: [{ src: "/projects/ai-notes-app.png", alt: "Notes App board with five note cards that show tags, favourite stars and last-updated times" }],
+      featured: true,
+    },
+    {
+      title: "QR Code Generator",
+      description:
+        "Clean, instant QR code generator. Enter any URL or text and get a downloadable QR code - no signup required.",
+      tags: ["JavaScript", "HTML", "CSS"],
+      github: "https://github.com/TimeToTakeNotes/qr-code-generator",
+      images: [{ src: "/projects/qr-code-generator.webp", alt: "QR Code Generator page with a text field, a generated QR code and a download button" }],
+      live: "https://timetotakenotes.github.io/qr-code-generator/",
+    },
+    {
+      title: "Stock Price Prediction with LightGBM",
+      description:
+        "Time-series regression pipeline predicting S&P 500 stock prices (Open, High, Low, Close) using LightGBM wrapped in a MultiOutputRegressor. Includes lag features, rolling averages, one-hot encoding, and time-aware train/test splits. Achieved R² of 0.9717 and MAE of 2.93 on the test set.",
+      tags: ["Python", "LightGBM", "scikit-learn", "Pandas", "Google Colab", "Machine Learning"],
+      github: "https://github.com/TimeToTakeNotes/stock-price-prediction-lightgbm",
     },
   ] satisfies Project[],
 
@@ -440,6 +450,7 @@ export const siteData = {
       description: [
         "Building and maintaining full-stack web applications using C#, ASP.NET Core, and Angular in a remote, full-time role.",
         "Developing RESTful APIs and backend services with ASP.NET Core, integrated with Angular frontends.",
+        "Contributed to a case management system for an insurance administration client. The system more than halved the time from claim submission to the client receiving the result.",
         "Collaborating with a distributed team to deliver features across the full stack.",
         "Redesigned and rebuilt the Intellidata company website with Next.js, TypeScript and Tailwind CSS.",
       ],
@@ -478,8 +489,8 @@ export const siteData = {
       description: [
         "Graduated with distinction - 86.3% overall average across all three years.",
         "Covered software engineering, AI fundamentals, databases, networks, and systems design.",
-        "Capstone project (Multi-Platform Student Feedback App) scored 94% and was adopted by NWU as a teaching resource.",
-        "Inducted into the Golden Key International Honour Society (Top 15% of cohort).",
+        "Capstone project (Multi-Platform Student Feedback App) scored 94% and was adopted by the NWU Human Movement Sciences faculty as a teaching resource.",
+        "Inducted into the Golden Key International Honour Society (top 15% of students at the university).",
       ],
       tags: ["Software Engineering", "AI", "Databases", "C#", "Java", "Python"],
     },
@@ -499,7 +510,7 @@ export const siteData = {
     {
       title: "Golden Key International Honour Society",
       description:
-        "Inducted for academic excellence - Top 15% of BSc IT cohort at North-West University.",
+        "Inducted for academic excellence - top 15% of students at North-West University.",
       icon: "award",
     },
     {
@@ -510,19 +521,19 @@ export const siteData = {
     {
       title: "University-Adopted Capstone Project",
       description:
-        "Multi-Platform Student Feedback App selected as best among five finalist groups and adopted by NWU as a teaching resource after scoring 94%.",
+        "Multi-Platform Student Feedback App selected as best among five finalist groups and adopted by the NWU Human Movement Sciences faculty as a teaching resource after scoring 94%.",
       icon: "star",
     },
     {
       title: "NASA Space Apps Challenge 2025",
       description:
-        "Competed in the global NASA hackathon (Oct 4–5, 2025) - built an air quality forecasting app using NASA TEMPO satellite data alongside a team of developers.",
+        "Competed in the global NASA hackathon (Oct 4–5, 2025) - built the frontend of an air quality forecasting app that uses NASA TEMPO satellite data, as part of a team of developers.",
       icon: "rocket",
     },
     {
-      title: "Microsoft C# Certification",
+      title: "Foundational C# with Microsoft Certification",
       description:
-        "Completed official Microsoft certification in C# demonstrating professional-level proficiency.",
+        "Completed the Foundational C# with Microsoft certification. C# is now my day-to-day language at Converge Solutions.",
       icon: "badge-check",
     },
   ] satisfies Achievement[],

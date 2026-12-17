@@ -286,7 +286,9 @@ src/
 │   ├── page.tsx             # Home page - composes all sections
 │   ├── error.tsx            # Error boundary (uses StatusPage)
 │   ├── not-found.tsx        # 404 page (uses StatusPage)
-│   ├── loading.tsx          # Route loading indicator
+│   │                        # Do not add a root loading.tsx: the server HTML then
+│   │                        # shows the loading screen first, and the swap to the
+│   │                        # page causes a large layout shift (CLS).
 │   ├── sitemap.ts           # Next.js sitemap generator
 │   ├── robots.ts            # Robots.txt generator
 │   └── styles/
@@ -627,7 +629,7 @@ npm run lint     # ESLint
 Deployed to Vercel. `metadataBase` in `layout.tsx` is set to:
 
 ```text
-https://personal-portfolio-nextjs-rouge.vercel.app
+https://arno-christie.duckdns.org
 ```
 
 Update this if the deployment URL changes. It affects Open Graph and Twitter card image URL resolution.

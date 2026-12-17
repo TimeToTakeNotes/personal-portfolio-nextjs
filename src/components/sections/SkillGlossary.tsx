@@ -115,7 +115,7 @@ export function SkillGlossary() {
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <p className="eyebrow">{copy.skillsLabel}</p>
-        <p className="eyebrow text-muted-foreground/80">{copy.skillsHint}</p>
+        <p className="eyebrow text-muted-foreground">{copy.skillsHint}</p>
       </div>
       <div className="mt-8 grid grid-cols-1 items-start gap-y-12 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4">
         {siteData.skillCategories.map((cat, ci) => (

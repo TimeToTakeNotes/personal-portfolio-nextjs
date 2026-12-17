@@ -65,3 +65,42 @@
   46%  { background-size: 0% 1px;   background-position: 0 100%; }
   100% { background-size: 100% 1px; background-position: 0 100%; }
 }
+
+/* Hero entrance.
+   These animations run from CSS, so the hero text shows at first paint and
+   does not wait for JavaScript to load. Set the start time with --delay.
+   The largest text on the page must not start fully hidden for long, because
+   that delays the Largest Contentful Paint. */
+@keyframes hero-fade {
+  from { opacity: 0; }
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes hero-word {
+  from { transform: translateY(110%); }
+}
+
+.hero-fade,
+.hero-rise,
+.hero-word {
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  animation-delay: var(--delay, 0s);
+}
+
+.hero-fade { animation-name: hero-fade; }
+.hero-rise { animation-name: hero-rise; }
+.hero-word { animation-name: hero-word; }
+
+/* Reduced motion: show the hero content at once, with no delay. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-fade,
+  .hero-rise,
+  .hero-word {
+    animation: none !important;
+  }
+}

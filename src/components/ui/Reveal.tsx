@@ -24,7 +24,10 @@ interface RevealTextProps {
   delay?: number
   /** Delay in seconds between words */
   stagger?: number
-  /** Start on mount instead of when the element enters the viewport */
+  /**
+   * Start at first paint instead of when the element enters the viewport.
+   * Uses a CSS animation, so use it for content above the fold.
+   */
   onMount?: boolean
 }
 
@@ -55,6 +58,15 @@ export function RevealText({
         {words.map((word, i) => (
           <React.Fragment key={`${word}-${i}`}>
             <span className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+              {onMount ? (
+                // CSS animation: it starts at first paint, before hydration.
+                <span
+                  className="hero-word inline-block"
+                  style={{ "--delay": `${delay + i * stagger}s` } as React.CSSProperties}
+                >
+                  {word}
+                </span>
+              ) : (
               <motion.span
                 className="inline-block will-change-transform"
                 initial={{ y: "110%" }}
@@ -63,6 +75,7 @@ export function RevealText({
               >
                 {word}
               </motion.span>
+              )}
             </span>
             {i < words.length - 1 && " "}
           </React.Fragment>

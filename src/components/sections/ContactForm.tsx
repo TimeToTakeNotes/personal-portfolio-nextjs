@@ -11,12 +11,13 @@ import { TextLink } from "@arno/components/ui/TextLink"
 import { CopyEmail } from "@arno/components/ui/CopyEmail"
 import { siteData } from "@arno/assets/site"
 import { easings, durations } from "@arno/lib/animations"
+import { telHref } from "@arno/lib/contact"
 
 const copy = siteData.sections.contact
 
 const details = [
   { label: "Email", value: siteData.email, href: `mailto:${siteData.email}` },
-  { label: "Phone", value: siteData.phone, href: `tel:${siteData.phone.replace(/[^\d+]/g, "")}` },
+  { label: "Phone", value: siteData.phone, href: telHref(siteData.phone) },
   { label: "Location", value: siteData.location },
 ]
 
@@ -187,21 +188,20 @@ export function ContactSection() {
           <p className="mt-6 max-w-md text-muted-foreground">{copy.details}</p>
 
           <dl className="mt-10">
+            {/* Each group is a direct child of the dl and holds one dt and one dd. */}
             {details.map(({ label, value, href }) => (
-              <div key={label}>
-                <Rule />
-                <div className="grid grid-cols-3 gap-4 py-4">
-                  <dt className="eyebrow pt-1">{label}</dt>
-                  <dd className="col-span-2">
-                    {href ? <TextLink href={href}>{value}</TextLink> : value}
-                  </dd>
-                </div>
+              <div key={label} className="grid grid-cols-3 gap-x-4">
+                <Rule className="col-span-3" />
+                <dt className="eyebrow pb-4 pt-5">{label}</dt>
+                <dd className="col-span-2 py-4">
+                  {href ? <TextLink href={href}>{value}</TextLink> : value}
+                </dd>
               </div>
             ))}
-            <Rule />
-            <div className="grid grid-cols-3 gap-4 py-4">
-              <dt className="eyebrow pt-1">Elsewhere</dt>
-              <dd className="col-span-2">
+            <div className="grid grid-cols-3 gap-x-4">
+              <Rule className="col-span-3" />
+              <dt className="eyebrow pb-4 pt-5">Elsewhere</dt>
+              <dd className="col-span-2 py-4">
                 <ul className="flex flex-wrap gap-x-6 gap-y-1">
                   {profiles.map(({ label, href }) => (
                     <li key={label}>
@@ -213,8 +213,8 @@ export function ContactSection() {
                 </ul>
               </dd>
             </div>
-            <Rule />
           </dl>
+          <Rule />
         </div>
 
         {/* Form */}

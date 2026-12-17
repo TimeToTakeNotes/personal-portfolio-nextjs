@@ -37,6 +37,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: true },
+  experimental: {
+    // Puts the CSS in the HTML, so the browser does not wait for a separate
+    // render-blocking stylesheet request before first paint.
+    inlineCss: true,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
   },

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://personal-portfolio-nextjs-rouge.vercel.app";
+const BASE_URL = "https://arno-christie.duckdns.org";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
